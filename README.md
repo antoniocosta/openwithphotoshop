@@ -8,6 +8,10 @@ Handy for designers and inspired by the [Firefox plugin](https://addons.mozilla.
 
 [Extension](http://goo.gl/Fy982M) uses native [Chrome's messaging API](https://developer.chrome.com/extensions/messaging), so in order for it to work (and besides said [extension](http://goo.gl/Fy982M)), you must ALSO install a native messaging host. Tested and working on **Mac OS X only**. 
 
+If you like this or find it useful, support the project by buying me a coffee.
+
+<a href="https://www.buymeacoffee.com/antoniocosta" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 40px !important;width: 140px !important;" ></a>
+
 To install host:
 
 	curl -s https://raw.githubusercontent.com/uncorp/openwithphotoshop/master/host/install.sh | sh
