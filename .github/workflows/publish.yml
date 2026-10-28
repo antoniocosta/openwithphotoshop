@@ -1,0 +1,43 @@
+# Publishes the extension to the Chrome Web Store when a version tag (v0.3, v0.4, ...) is pushed.
+# Needs the repository secret CWS_SERVICE_ACCOUNT (the service account's JSON key)
+# and the repository variable CWS_PUBLISHER_ID.
+
+name: Publish to Chrome Web Store
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      CWS_SERVICE_ACCOUNT: ${{ secrets.CWS_SERVICE_ACCOUNT }}
+      CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the manifest version
+        if: github.ref_type == 'tag'
+        run: |
+          VERSION=$(python3 -c "import json; print(json.load(open('extension/manifest.json'))['version'])")
+          if [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match manifest version ${VERSION}" >&2
+            exit 1
+          fi
+
+      - name: Build package
+        id: build
+        run: echo "zip=$(python3 scripts/cws.py zip)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-package
+          path: ${{ steps.build.outputs.zip }}
+
+      - name: Upload to the Chrome Web Store
+        run: python3 scripts/cws.py upload "${{ steps.build.outputs.zip }}"
+
+      - name: Submit for review and publishing
+        run: python3 scripts/cws.py publish

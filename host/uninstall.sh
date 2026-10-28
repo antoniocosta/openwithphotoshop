@@ -1,21 +1,36 @@
 #!/bin/sh
 # Copyright 2014-2026, uncorp.net
-# Based on example source by The Chromium Authors
-# https://github.com/GoogleChrome/chrome-extensions-samples/tree/main/api-samples/nativeMessaging
 # All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be found in the LICENSE file.
 
-# WEB UNINSTALL COMMAND:
-# curl -fsSL https://raw.githubusercontent.com/antoniocosta/openwithphotoshop/master/host/uninstall.sh | sh
+# Removes the Open with Photoshop native messaging host for the current user (macOS or Linux).
+#
+#   curl -fsSL https://raw.githubusercontent.com/antoniocosta/openwithphotoshop/master/host/uninstall.sh | sh
 
-set -e
+HOST_NAME=net.uncorp.openwithphotoshop
 
-BASE_URL=https://raw.githubusercontent.com/antoniocosta/openwithphotoshop/master/host
-WORK_DIR="$(mktemp -d)"
-trap 'rm -rf "$WORK_DIR"' EXIT
+if [ "$(uname -s)" = "Darwin" ]; then
+  CONFIG="$HOME/Library/Application Support"
+  HOST_DIR="$CONFIG/OpenWithPhotoshop"
+  BROWSER_DIRS="$CONFIG/Google/Chrome
+$CONFIG/Chromium
+$CONFIG/Microsoft Edge
+$CONFIG/BraveSoftware/Brave-Browser
+$CONFIG/Vivaldi"
+else
+  CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+  HOST_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/openwithphotoshop"
+  BROWSER_DIRS="$CONFIG/google-chrome
+$CONFIG/chromium
+$CONFIG/microsoft-edge
+$CONFIG/BraveSoftware/Brave-Browser
+$CONFIG/vivaldi"
+fi
 
-curl -fsSL -o "$WORK_DIR/host_uninstall.sh" "$BASE_URL/host_uninstall.sh"
+echo "$BROWSER_DIRS" | while IFS= read -r dir; do
+  # The .py file is the host from version 0.2 and earlier.
+  rm -f "$dir/NativeMessagingHosts/$HOST_NAME.json" "$dir/NativeMessagingHosts/$HOST_NAME.py"
+done
+rm -rf "$HOST_DIR"
 
-sh "$WORK_DIR/host_uninstall.sh"
-
-echo "ALL DONE!"
+echo "Open with Photoshop's host is uninstalled. Remove the extension itself in chrome://extensions."

@@ -2,56 +2,70 @@
 
 ### Open images with Adobe Photoshop directly from Chrome, with a quick right mouse button click.
 
-Handy for designers and inspired by the [Firefox add-on](https://addons.mozilla.org/en-US/firefox/addon/open-with-photoshop/) with the same name.
+Handy for designers and inspired by the [Firefox add-on](https://addons.mozilla.org/en-US/firefox/addon/open-with-photoshop/) with the same name. Works on **macOS** and **Windows**, in Chrome and in other Chromium browsers (Edge, Brave, Vivaldi) that install extensions from the Chrome Web Store.
 
-It has two parts, and you need both:
-
-1. **The Chrome extension**, which adds "Open with Photoshop" to the right-click menu of images. Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/bfminobcmliekphgidjjdpcieidnemak).
-2. **A small native messaging host**, a Python 3 script that downloads the image and hands it to Photoshop. Extensions can't start other apps on their own, so Chrome passes the image address to this script through its [native messaging API](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging).
-
-Made for **macOS**. Windows support is untested.
+> **Untested:** Version 0.3 was rewritten in 2026 to keep working for the people who still use it. It was written carefully and its logic was tested on Linux, but nobody has tried it on a real Mac or Windows PC with Photoshop yet. If something doesn't work, please [open an issue](https://github.com/antoniocosta/openwithphotoshop/issues).
 
 If you like this or find it useful, support the project by buying me a coffee.
 
 <a href="https://www.buymeacoffee.com/antoniocosta" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 40px !important;width: 140px !important;" ></a>
 
-## Install the host
+## Install
 
-You need Python 3. On macOS, `python3` comes with the Command Line Tools (`xcode-select --install`), or get it from [python.org](https://www.python.org/downloads/) or Homebrew.
+It has two parts, and you need both:
 
-To install the host:
+1. **The extension.** Add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/bfminobcmliekphgidjjdpcieidnemak). It adds "Open with Photoshop" to the right-click menu of images.
+2. **A small helper**, which downloads the image and hands it to Photoshop. Extensions can't start other apps on their own, so Chrome passes the image address to the helper through its [native messaging API](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging). It uses only what comes with your computer, so there is nothing else to install first.
+
+**On macOS**, paste this into Terminal:
 
 	curl -fsSL https://raw.githubusercontent.com/antoniocosta/openwithphotoshop/master/host/install.sh | sh
 
-To uninstall the host:
+**On Windows**, paste this into PowerShell (no administrator rights needed):
+
+	[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; irm https://raw.githubusercontent.com/antoniocosta/openwithphotoshop/master/host/install.ps1 | iex
+
+Then right-click any image in Chrome and choose **Open with Photoshop**.
+
+### Did it stop working?
+
+Version 0.2 and earlier used a Python 2 helper, which current Macs and Windows PCs can't run any more. Run the install command above once: It replaces the old helper. When the helper is missing or outdated, clicking the menu item opens a page that says so.
+
+## Uninstall
+
+Remove the extension in `chrome://extensions`, then remove the helper.
+
+**macOS:**
 
 	curl -fsSL https://raw.githubusercontent.com/antoniocosta/openwithphotoshop/master/host/uninstall.sh | sh
 
-The installer records the full path of your `python3`, because Chrome starts the host with a minimal `PATH`. If you later move or reinstall Python, run the installer again.
+**Windows (PowerShell):**
 
-Downloaded images are saved in an `openwithphotoshop` folder inside your temporary folder (`$TMPDIR` on macOS), which the system clears from time to time. Use "Save As" in Photoshop to keep an image.
+	[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; irm https://raw.githubusercontent.com/antoniocosta/openwithphotoshop/master/host/uninstall.ps1 | iex
 
-## Windows (untested)
+## How it works
 
-- Install [Python 3.10 or later](https://www.python.org/downloads/).
-- Download this repository (Code, then Download ZIP) and move its `host` folder somewhere permanent.
-- Double-click `host_install_win.bat` in that folder. It adds the registry key
+- The extension sends the image address (plus the page address and Chrome's user agent, because some sites only serve images to requests that look like they come from their pages) to the helper.
+- **macOS:** The helper is a shell script (`host/openwithphotoshop.sh`) that uses `curl` and opens the image with `open -b com.adobe.Photoshop`. It is installed in `~/Library/Application Support/OpenWithPhotoshop`.
+- **Windows:** The helper is a Windows PowerShell 5.1 script (`host/openwithphotoshop.ps1`) started by a small batch file. It finds the newest installed Photoshop and starts it. Everything is installed in `%LOCALAPPDATA%\OpenWithPhotoshop`, and registered for the current user only.
+- Images are saved in an `OpenWithPhotoshop` folder in your temporary folder, which the system clears from time to time. Use "Save As" in Photoshop to keep an image.
 
-  `HKEY_CURRENT_USER\Software\Google\Chrome\NativeMessagingHosts\net.uncorp.openwithphotoshop`
-
-  pointing to `net.uncorp.openwithphotoshop-win.json` in the same folder.
-
-To uninstall, run `host_uninstall_win.bat` and delete the folder.
+What it can't do: Open images that are only visible when signed in to a site (the helper doesn't have your Chrome cookies), and images that a page builds itself (`blob:` addresses). Save those from Chrome instead.
 
 ## Troubleshooting
 
-If the host is missing, clicking the menu item opens this page. Other errors are logged to the extension's service worker console: Open `chrome://extensions`, turn on Developer mode and click "service worker" under Open with Photoshop.
+- **A page says the helper is missing:** Run the install command again.
+- **"Photoshop was not found":** On Windows, the helper looks in `Program Files\Adobe` and in the Windows registry. On macOS, it asks the system for Photoshop, then looks in `/Applications`.
+- **Windows at work:** Company policies that block PowerShell scripts will also block the helper.
+- **More detail:** Open `chrome://extensions`, turn on Developer mode and click "service worker" under Open with Photoshop to see the error messages.
 
 ## Development
 
-To try the extension from source, open `chrome://extensions`, turn on Developer mode and use "Load unpacked" on the `extension` folder. An unpacked extension gets a different ID, so install the host with `sh host/host_install.sh` and add `chrome-extension://<that ID>/` to `allowed_origins` in the installed host manifest (`~/Library/Application Support/Google/Chrome/NativeMessagingHosts/net.uncorp.openwithphotoshop.json` on macOS). Running the installer again resets that list.
+- `extension/`: The Chrome extension (Manifest V3).
+- `host/`: The helper for macOS and Linux (`.sh`) and Windows (`.ps1`), with their install and uninstall scripts. On Linux there is no Photoshop, so the helper opens images in the default image viewer, which is handy for testing.
+- `scripts/cws.py`: Builds the Web Store package and uploads it through the Chrome Web Store API. `.github/workflows/publish.yml` runs it when a version tag such as `v0.3` is pushed.
 
-On Linux there is no Photoshop, so the host opens images in the default image viewer instead, which is handy for testing.
+To try the extension from source, open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose the `extension` folder. Then install the helper from your copy with `sh host/install.sh` (macOS) or `powershell -ExecutionPolicy Bypass -File host\install.ps1` (Windows).
 
 ## See also
 
@@ -59,4 +73,4 @@ On Linux there is no Photoshop, so the host opens images in the default image vi
 
 ---
 
-[Full source on GitHub](https://github.com/antoniocosta/openwithphotoshop). Largely based on [sample source](https://github.com/GoogleChrome/chrome-extensions-samples/tree/main/api-samples/nativeMessaging) by The Chromium Authors. Photoshop copyrighted and trademarked by Adobe.
+[Full source on GitHub](https://github.com/antoniocosta/openwithphotoshop). Originally based on [sample source](https://github.com/GoogleChrome/chrome-extensions-samples/tree/main/api-samples/nativeMessaging) by The Chromium Authors. Photoshop copyrighted and trademarked by Adobe.
