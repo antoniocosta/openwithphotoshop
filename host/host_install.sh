@@ -1,7 +1,7 @@
 #!/bin/sh
 # Copyright 2014-2026, uncorp.net
 # Based on example source by The Chromium Authors
-# https://source.chromium.org/chromium/chromium/src/+/main:chrome/common/extensions/docs/examples/api/nativeMessaging/
+# https://github.com/GoogleChrome/chrome-extensions-samples/tree/main/api-samples/nativeMessaging
 # All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be found in the LICENSE file.
 
@@ -28,6 +28,11 @@ fi
 PYTHON="$(command -v python3 || true)"
 if [ -z "$PYTHON" ]; then
   echo "python3 was not found. Install it first (on macOS: xcode-select --install, or python.org)." >&2
+  exit 1
+fi
+# On macOS /usr/bin/python3 can be a stub that only offers to install the Command Line Tools.
+if ! "$PYTHON" -c 'import sys' >/dev/null 2>&1; then
+  echo "$PYTHON does not run. Install Python 3 first (on macOS: xcode-select --install, or python.org)." >&2
   exit 1
 fi
 
