@@ -73,4 +73,4 @@ To try the extension from source, open `chrome://extensions`, turn on Developer 
 
 ---
 
-[Full source on GitHub](https://github.com/antoniocosta/openwithphotoshop). Originally based on [sample source](https://github.com/GoogleChrome/chrome-extensions-samples/tree/main/api-samples/nativeMessaging) by The Chromium Authors. Photoshop copyrighted and trademarked by Adobe.
+[Full source on GitHub](https://github.com/antoniocosta/openwithphotoshop). [Privacy policy](PRIVACY.md). Originally based on [sample source](https://github.com/GoogleChrome/chrome-extensions-samples/tree/main/api-samples/nativeMessaging) by The Chromium Authors. Photoshop copyrighted and trademarked by Adobe.
