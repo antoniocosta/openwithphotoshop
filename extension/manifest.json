@@ -1,5 +1,6 @@
 {
 	"manifest_version": 3,
+	"key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkgHmmqYw9MDDYXWLhQ1p1gwMSkGS1kLLSkOXXd4gWttFDUMwkI9YwDyOXK95kM0u1JBI8YrVGLlfKY6avHfI4dSQ0/zCE/1r519FPDzmJGwMB5/lF3wexEtZtgCdUKsu7N7vXmZSsoVZ3keHbo3WDHYWXcGQkBD1EK5kxq7ICqr+3uRqCik+1yvn+t30tkCfBSdRiCBPkTFMrGO0gTfO/VCc3U0jb5j4/jZ41hTrW7In46s4BvxR6csqokIWpqPVP8F04lyylTiHQnw79jnZxKnPnftA4OUGmnB0LxTyLSTmLL7iiirH6oF9sxGXBWyNoto48pnHmih1AydlfiENuQIDAQAB",
 	"name": "Open with Photoshop",
 	"short_name": "Open with PS",
 	"description": "Open images with Adobe Photoshop with a quick right mouse button click.",
