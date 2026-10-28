@@ -1,16 +1,17 @@
 {
+	"manifest_version": 3,
 	"name": "Open with Photoshop",
 	"short_name": "Open with PS",
 	"description": "Open images with Adobe Photoshop with a quick right mouse button click.",
-	"version": "0.2",
-	"permissions": ["contextMenus","nativeMessaging"],
+	"version": "0.3",
+	"minimum_chrome_version": "102",
+	"permissions": ["contextMenus", "nativeMessaging"],
 	"icons": {
 		"16": "icon-xs.png",
 		"48": "icon-s.png",
 		"128": "icon-l.png"
 	},
 	"background": {
-		"scripts": ["main.js"]
-	},
-	"manifest_version": 2
+		"service_worker": "main.js"
+	}
 }

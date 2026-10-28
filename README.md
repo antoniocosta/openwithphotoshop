@@ -1,46 +1,53 @@
 # Open with Photoshop (for Chrome)
 
-###Open images with Adobe Photoshop directly from Chrome, with a quick right mouse button click.
-
-![screenshot](http://lh4.googleusercontent.com/Hie1Uyl-8a_XnM_5Rp_6msPXzoCsSsRLEWuRNFoM6MtIR7CENXEvEvpFV4BEhVtyaEojel2tdDU=s1280-h800-e365-)
+### Open images with Adobe Photoshop directly from Chrome, with a quick right mouse button click.
 
 Handy for designers and inspired by the [Firefox plugin](https://addons.mozilla.org/en-US/firefox/addon/open-with-photoshop/) with the same name.
 
-[Extension](http://goo.gl/Fy982M) uses native [Chrome's messaging API](https://developer.chrome.com/extensions/messaging), so in order for it to work (and besides said [extension](http://goo.gl/Fy982M)), you must ALSO install a native messaging host. Tested and working on **Mac OS X only**. 
+The [extension](https://chromewebstore.google.com/detail/bfminobcmliekphgidjjdpcieidnemak) uses [Chrome's native messaging API](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging), so besides the extension you must ALSO install a small native messaging host (a Python 3 script that downloads the image and hands it to Photoshop). Tested on **macOS**.
 
 If you like this or find it useful, support the project by buying me a coffee.
 
 <a href="https://www.buymeacoffee.com/antoniocosta" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 40px !important;width: 140px !important;" ></a>
 
-To install host:
+## Install the host
 
-	curl -s https://raw.githubusercontent.com/uncorp/openwithphotoshop/master/host/install.sh | sh
+You need Python 3. On macOS, `python3` comes with the Command Line Tools (`xcode-select --install`), or get it from [python.org](https://www.python.org/downloads/) or Homebrew.
 
-To uninstall host:
+To install the host:
 
-	curl -s https://raw.githubusercontent.com/uncorp/openwithphotoshop/master/host/install.sh | sh
+	curl -fsSL https://raw.githubusercontent.com/antoniocosta/openwithphotoshop/master/host/install.sh | sh
 
-[Full source on github](http://goo.gl/tb0ZIz).
+To uninstall the host:
+
+	curl -fsSL https://raw.githubusercontent.com/antoniocosta/openwithphotoshop/master/host/uninstall.sh | sh
+
+The installer records the full path of your `python3`, because Chrome starts the host with a minimal `PATH`. If you later move or reinstall Python, run the installer again.
+
+Downloaded images are kept in a `openwithphotoshop` folder inside your temporary folder (`$TMPDIR` on macOS), which the system cleans up over time.
+
+## Windows (untested)
+
+- Install [Python 3.10 or later](https://www.python.org/downloads/).
+- Download the `host` folder of this repository and keep it somewhere permanent.
+- Double-click `host_install_win.bat` in that folder. It adds the registry key
+
+  `HKEY_CURRENT_USER\Software\Google\Chrome\NativeMessagingHosts\net.uncorp.openwithphotoshop`
+
+  pointing to `net.uncorp.openwithphotoshop-win.json` in the same folder.
+
+To uninstall, run `host_uninstall_win.bat` and delete the folder.
+
+## Troubleshooting
+
+If the host is missing, clicking the menu item opens this page. Other errors are logged to the extension's service worker console: open `chrome://extensions`, turn on Developer mode and click "service worker" under Open with Photoshop.
+
+## Development
+
+To try the extension from source, open `chrome://extensions`, turn on Developer mode and use "Load unpacked" on the `extension` folder. An unpacked extension gets a different ID, so add `chrome-extension://<that ID>/` to `allowed_origins` in the installed host manifest (`~/Library/Application Support/Google/Chrome/NativeMessagingHosts/net.uncorp.openwithphotoshop.json` on macOS).
+
+[Full source on GitHub](https://github.com/antoniocosta/openwithphotoshop).
 
 ---
 
-**Untested and most likely broken** on Windows:
-
-- You need to have python installed.
-- Download the file [net.uncorp.openwithphotoshop-win.json](https://raw.githubusercontent.com/uncorp/openwithphotoshop/master/host/net.uncorp.openwithphotoshop-win.json)
-
-- Add registry key
-
- `HKEY_LOCAL_MACHINE\SOFTWARE\Google\Chrome\NativeMessagingHosts\net.uncorp.openwithphotoshop`
- 
-  or
-  
-  `HKEY_CURRENT_USER\SOFTWARE\Google\Chrome\NativeMessagingHosts\net.uncorp.openwithphotoshop`
-  
-  and set its default value to the full path to the file [net.uncorp.openwithphotoshop-win.json](https://raw.githubusercontent.com/uncorp/openwithphotoshop/master/host/net.uncorp.openwithphotoshop-win.json) you downloaded.
-  
-Reverse the steps above to uninstall.
-
----
-
-Largely based on [sample source](http://src.chromium.org/viewvc/chrome/trunk/src/chrome/common/extensions/docs/examples/api/nativeMessaging/) by The Chromium Authors. Photoshop copyrighted and trademarked by Adobe.
+Largely based on [sample source](https://source.chromium.org/chromium/chromium/src/+/main:chrome/common/extensions/docs/examples/api/nativeMessaging/) by The Chromium Authors. Photoshop copyrighted and trademarked by Adobe.

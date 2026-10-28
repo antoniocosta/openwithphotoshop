@@ -1,47 +1,46 @@
 #!/bin/sh
-# Copyright 2014, uncorp.net
+# Copyright 2014-2026, uncorp.net
 # Based on example source by The Chromium Authors
-# http://src.chromium.org/viewvc/chrome/trunk/src/chrome/common/extensions/docs/examples/api/nativeMessaging/
+# https://source.chromium.org/chromium/chromium/src/+/main:chrome/common/extensions/docs/examples/api/nativeMessaging/
 # All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be found in the LICENSE file.
 
 set -e
 
 DIR="$( cd "$( dirname "$0" )" && pwd )"
+HOST_NAME=net.uncorp.openwithphotoshop
 
-if [ $(uname -s) == 'Darwin' ]; then
-  if [ "$(whoami)" == "root" ]; then
+if [ "$(uname -s)" = "Darwin" ]; then
+  if [ "$(id -u)" = "0" ]; then
     TARGET_DIR="/Library/Google/Chrome/NativeMessagingHosts"
   else
     TARGET_DIR="$HOME/Library/Application Support/Google/Chrome/NativeMessagingHosts"
   fi
 else
-  if [ "$(whoami)" == "root" ]; then
+  if [ "$(id -u)" = "0" ]; then
     TARGET_DIR="/etc/opt/chrome/native-messaging-hosts"
   else
     TARGET_DIR="$HOME/.config/google-chrome/NativeMessagingHosts"
   fi
 fi
 
-HOST_NAME=net.uncorp.openwithphotoshop
+# Chrome starts the host with a minimal PATH, so pin the absolute path of python3 in the shebang.
+PYTHON="$(command -v python3 || true)"
+if [ -z "$PYTHON" ]; then
+  echo "python3 was not found. Install it first (on macOS: xcode-select --install, or python.org)." >&2
+  exit 1
+fi
 
 # Create directory to store native messaging host.
 mkdir -p "$TARGET_DIR"
 
-# Copy native messaging host manifest and python file
-cp "$DIR/$HOST_NAME.json" "$TARGET_DIR"
-cp "$DIR/$HOST_NAME.py" "$TARGET_DIR"
-
-# Update host path in the manifest.
-#HOST_PATH="$DIR/net.uncorp.openwithphotoshop.py"
+# Copy the host script with the pinned shebang.
 HOST_PATH="$TARGET_DIR/$HOST_NAME.py"
+{ echo "#!$PYTHON"; tail -n +2 "$DIR/$HOST_NAME.py"; } > "$HOST_PATH"
+chmod 755 "$HOST_PATH"
 
-ESCAPED_HOST_PATH=${HOST_PATH////\\/}
-sed -i '' -e "s/HOST_PATH/$ESCAPED_HOST_PATH/" "$TARGET_DIR/$HOST_NAME.json"
+# Copy the manifest with the host path filled in (portable, no sed -i).
+sed "s|HOST_PATH|$HOST_PATH|" "$DIR/$HOST_NAME.json" > "$TARGET_DIR/$HOST_NAME.json"
+chmod 644 "$TARGET_DIR/$HOST_NAME.json"
 
-# Set permissions for the manifest so that all users can read it.
-chmod o+r "$TARGET_DIR/$HOST_NAME.json"
-# Set permissions for the host python so that it can run.
-chmod 755 "$TARGET_DIR/$HOST_NAME.py"
-
-echo $HOST_NAME has been installed.
+echo "$HOST_NAME has been installed in $TARGET_DIR (using $PYTHON)."

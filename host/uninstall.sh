@@ -1,18 +1,21 @@
 #!/bin/sh
-# Copyright 2014, uncorp.net
+# Copyright 2014-2026, uncorp.net
 # Based on example source by The Chromium Authors
-# http://src.chromium.org/viewvc/chrome/trunk/src/chrome/common/extensions/docs/examples/api/nativeMessaging/
+# https://source.chromium.org/chromium/chromium/src/+/main:chrome/common/extensions/docs/examples/api/nativeMessaging/
 # All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be found in the LICENSE file.
 
 # WEB UNINSTALL COMMAND:
-# curl -s https://raw.githubusercontent.com/uncorp/openwithphotoshop/master/host/uninstall.sh | sh
+# curl -fsSL https://raw.githubusercontent.com/antoniocosta/openwithphotoshop/master/host/uninstall.sh | sh
 
-curl -Os https://raw.githubusercontent.com/uncorp/openwithphotoshop/master/host/host_uninstall.sh
+set -e
 
-chmod 755 host_uninstall.sh
-./host_uninstall.sh
+BASE_URL=https://raw.githubusercontent.com/antoniocosta/openwithphotoshop/master/host
+WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "$WORK_DIR"' EXIT
 
-rm host_uninstall.sh
+curl -fsSL -o "$WORK_DIR/host_uninstall.sh" "$BASE_URL/host_uninstall.sh"
+
+sh "$WORK_DIR/host_uninstall.sh"
 
 echo "ALL DONE!"
