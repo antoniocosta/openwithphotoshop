@@ -63,7 +63,7 @@ What it can't do: Open images that are only visible when signed in to a site (th
 
 - `extension/`: The Chrome extension (Manifest V3).
 - `host/`: The helper for macOS and Linux (`.sh`) and Windows (`.ps1`), with their install and uninstall scripts. On Linux there is no Photoshop, so the helper opens images in the default image viewer, which is handy for testing.
-- `scripts/cws.py`: Builds the Web Store package and uploads it through the Chrome Web Store API. `.github/workflows/publish.yml` runs it when a version tag such as `v0.3` is pushed.
+- `scripts/cws.py`: Builds the Web Store package and uploads it through the Chrome Web Store API. Run it from a server, never from GitHub Actions (the owner, 2026-11-27: No GitHub builds). It needs the service account JSON key and the publisher ID, kept outside the repo.
 
 To try the extension from source, open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose the `extension` folder. Then install the helper from your copy with `sh host/install.sh` (macOS) or `powershell -ExecutionPolicy Bypass -File host\install.ps1` (Windows). The `key` in the extension's manifest gives the unpacked extension the same ID as the Web Store version (`bfminobcmliekphgidjjdpcieidnemak`), so the helper accepts it. `scripts/cws.py` leaves the key out of the Web Store package.
 
